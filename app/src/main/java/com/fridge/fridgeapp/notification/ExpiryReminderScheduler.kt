@@ -13,12 +13,23 @@ object ExpiryReminderScheduler {
     private const val PERIODIC_WORK_NAME = "daily_expiry_scan"
     private const val IMMEDIATE_WORK_NAME = "immediate_expiry_scan"
 
-    fun schedule(context: Context) {
+    fun schedule(context: Context, forceReschedule: Boolean = false) {
+        val settings = ReminderPreferences.load(context)
+        val workManager = WorkManager.getInstance(context)
+        if (!settings.enabled) {
+            workManager.cancelUniqueWork(PERIODIC_WORK_NAME)
+            workManager.cancelUniqueWork(IMMEDIATE_WORK_NAME)
+            return
+        }
+
         ExpiryNotification.createChannel(context)
         val request = PeriodicWorkRequestBuilder<ExpiryCheckWorker>(1, TimeUnit.DAYS)
-            .setInitialDelay(delayUntilNextScan(), TimeUnit.MILLISECONDS)
+            .setInitialDelay(delayUntilNextScan(settings), TimeUnit.MILLISECONDS)
             .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+        if (forceReschedule) {
+            workManager.cancelUniqueWork(PERIODIC_WORK_NAME)
+        }
+        workManager.enqueueUniquePeriodicWork(
             PERIODIC_WORK_NAME,
             ExistingPeriodicWorkPolicy.KEEP,
             request
@@ -34,11 +45,11 @@ object ExpiryReminderScheduler {
         )
     }
 
-    private fun delayUntilNextScan(): Long {
+    private fun delayUntilNextScan(settings: ReminderSettings): Long {
         val now = Calendar.getInstance()
         val next = (now.clone() as Calendar).apply {
-            set(Calendar.HOUR_OF_DAY, 9)
-            set(Calendar.MINUTE, 0)
+            set(Calendar.HOUR_OF_DAY, settings.hour)
+            set(Calendar.MINUTE, settings.minute)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
             if (!after(now)) add(Calendar.DAY_OF_YEAR, 1)

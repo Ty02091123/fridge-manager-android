@@ -25,9 +25,9 @@ object ExpiryUtils {
         return TimeUnit.MILLISECONDS.toDays(expiry.time - today.timeInMillis).toInt()
     }
 
-    fun isExpiringSoon(expireDate: String): Boolean {
+    fun isExpiringSoon(expireDate: String, daysBefore: Int = 7): Boolean {
         val days = daysUntilExpiry(expireDate) ?: return false
-        return days in 0..7
+        return days in 0..daysBefore.coerceAtLeast(0)
     }
 
     fun isExpired(expireDate: String): Boolean {

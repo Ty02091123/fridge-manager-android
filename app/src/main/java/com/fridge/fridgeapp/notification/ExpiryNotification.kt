@@ -42,11 +42,11 @@ object ExpiryNotification {
         return permissionGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    fun show(context: Context, foods: List<Food>) {
+    fun show(context: Context, foods: List<Food>, daysBefore: Int) {
         if (!canPost(context)) return
 
         val expired = foods.filter { ExpiryUtils.isExpired(it.expireDate) }
-        val expiring = foods.filter { ExpiryUtils.isExpiringSoon(it.expireDate) }
+        val expiring = foods.filter { ExpiryUtils.isExpiringSoon(it.expireDate, daysBefore) }
         if (expired.isEmpty() && expiring.isEmpty()) return
 
         val details = buildList {

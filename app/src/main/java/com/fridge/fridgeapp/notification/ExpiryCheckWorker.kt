@@ -12,11 +12,13 @@ class ExpiryCheckWorker(
 
     override suspend fun doWork(): Result {
         return try {
+            val settings = ReminderPreferences.load(applicationContext)
+            if (!settings.enabled) return Result.success()
             val foods = AppDatabase.getInstance(applicationContext)
                 .foodDao()
                 .getAllFoodOnce()
             ExpiryNotification.createChannel(applicationContext)
-            ExpiryNotification.show(applicationContext, foods)
+            ExpiryNotification.show(applicationContext, foods, settings.daysBefore)
             Result.success()
         } catch (_: Exception) {
             Result.retry()

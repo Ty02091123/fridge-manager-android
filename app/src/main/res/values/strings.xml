@@ -98,4 +98,22 @@
     <string name="cooking_stock_updated">本次烹饪所需食材已从库存扣减</string>
     <string name="cooking_success">烹饪完成，库存已更新</string>
     <string name="cooking_failed">扣减库存失败，本次操作已取消</string>
+
+    <string name="reminder_settings">提醒设置</string>
+    <string name="reminder_enable_title">启用临期提醒</string>
+    <string name="reminder_enable_hint">按设置的扫描时间检查库存并发送系统通知</string>
+    <string name="reminder_days_title">提前提醒天数</string>
+    <string name="reminder_days_value">提前 %1$d 天提醒</string>
+    <string name="reminder_time_title">每日扫描时间</string>
+    <string name="notification_permission_title">通知权限</string>
+    <string name="permission_not_required">当前 Android 版本不需要额外的通知权限</string>
+    <string name="permission_not_granted">通知权限未开启，扫描仍会执行，但系统不会显示提醒</string>
+    <string name="permission_granted">通知权限已开启</string>
+    <string name="request_notification_permission">开启通知权限</string>
+    <string name="permission_denied_settings">你拒绝了通知权限，可以稍后再次开启</string>
+    <string name="send_test_notification">发送测试通知</string>
+    <string name="save_reminder_settings">保存并重新安排提醒</string>
+    <string name="reminder_saved">提醒设置已保存</string>
+    <string name="reminder_disabled">请先启用临期提醒</string>
+    <string name="test_notification_started">正在扫描库存，有临期食材时会发送测试通知</string>
 </resources>

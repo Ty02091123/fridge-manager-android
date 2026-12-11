@@ -97,6 +97,15 @@ class MainActivity : AppCompatActivity() {
         }
         binding.btnDashboard.setOnClickListener { openDashboard() }
         setupInventoryFilters()
+        binding.toolbar.inflateMenu(R.menu.menu_main)
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_reminder_settings) {
+                startActivity(Intent(this, ReminderSettingsActivity::class.java))
+                true
+            } else {
+                false
+            }
+        }
 
         ExpiryReminderScheduler.schedule(this)
         requestNotificationPermissionIfNeeded()

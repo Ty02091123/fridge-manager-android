@@ -44,6 +44,10 @@
         <activity
             android:name=".RecipeDetailActivity"
             android:exported="false" />
+        <activity
+            android:name=".ReminderSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <provider
             android:name=".provider.FoodContentProvider"
