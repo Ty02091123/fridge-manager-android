@@ -19,6 +19,7 @@ import com.fridge.fridgeapp.database.Food
 import com.fridge.fridgeapp.database.AppDatabase
 import com.fridge.fridgeapp.databinding.ActivityMainBinding
 import com.fridge.fridgeapp.notification.ExpiryReminderScheduler
+import com.fridge.fridgeapp.notification.ReminderPreferences
 import com.fridge.fridgeapp.ui.FoodAdapter
 import com.fridge.fridgeapp.util.ExpiryUtils
 import com.fridge.fridgeapp.viewmodel.InventoryUiState
@@ -281,6 +282,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun requestExpiryCheck() {
+        if (!ReminderPreferences.load(this).enabled) {
+            Snackbar.make(binding.root, R.string.reminder_disabled, Snackbar.LENGTH_SHORT).show()
+            return
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(
                 this,

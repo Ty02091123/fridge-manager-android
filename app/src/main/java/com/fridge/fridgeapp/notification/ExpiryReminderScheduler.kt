@@ -26,12 +26,13 @@ object ExpiryReminderScheduler {
         val request = PeriodicWorkRequestBuilder<ExpiryCheckWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(delayUntilNextScan(settings), TimeUnit.MILLISECONDS)
             .build()
-        if (forceReschedule) {
-            workManager.cancelUniqueWork(PERIODIC_WORK_NAME)
-        }
         workManager.enqueueUniquePeriodicWork(
             PERIODIC_WORK_NAME,
-            ExistingPeriodicWorkPolicy.KEEP,
+            if (forceReschedule) {
+                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
+            } else {
+                ExistingPeriodicWorkPolicy.KEEP
+            },
             request
         )
     }
