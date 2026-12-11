@@ -20,6 +20,7 @@ class RecipeActivity : AppCompatActivity() {
         val recipe = recommendation.recipe
         startActivity(
             Intent(this, RecipeDetailActivity::class.java).apply {
+                putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.id)
                 putExtra(RecipeDetailActivity.EXTRA_NAME, recipe.name)
                 putExtra(
                     RecipeDetailActivity.EXTRA_MATCH,

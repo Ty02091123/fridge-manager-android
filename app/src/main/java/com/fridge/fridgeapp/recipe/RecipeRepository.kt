@@ -5,15 +5,18 @@ import com.fridge.fridgeapp.util.ExpiryUtils
 
 object RecipeRepository {
     private fun ingredient(name: String, vararg aliases: String) =
-        IngredientRequirement(name, listOf(name) + aliases)
+        IngredientRequirement(name, listOf(name) + aliases, amount = 1)
+
+    private fun ingredient(name: String, amount: Int, vararg aliases: String) =
+        IngredientRequirement(name, listOf(name) + aliases, amount = amount)
 
     private val recipes = listOf(
         Recipe(
             id = 1,
             name = "番茄炒鸡蛋",
             requiredIngredients = listOf(
-                ingredient("番茄", "西红柿"),
-                ingredient("鸡蛋", "蛋")
+                ingredient("番茄", 2, "西红柿"),
+                ingredient("鸡蛋", 2, "蛋")
             ),
             optionalIngredients = listOf(ingredient("葱", "小葱")),
             steps = "1. 番茄切块，鸡蛋打散。\n2. 热锅加油，先把鸡蛋炒至凝固后盛出。\n3. 下番茄炒软，再倒回鸡蛋，加盐调味即可。"
@@ -31,7 +34,7 @@ object RecipeRepository {
         Recipe(
             id = 3,
             name = "鸡蛋羹",
-            requiredIngredients = listOf(ingredient("鸡蛋", "蛋")),
+            requiredIngredients = listOf(ingredient("鸡蛋", 2, "蛋")),
             optionalIngredients = listOf(ingredient("葱", "小葱"), ingredient("香油")),
             steps = "1. 鸡蛋打散，加入约 1.5 倍温水并搅匀。\n2. 过滤蛋液后盖住容器，水开上锅蒸 10 分钟。\n3. 出锅加少量生抽和香油。"
         ),
@@ -59,8 +62,8 @@ object RecipeRepository {
             id = 6,
             name = "虾仁炒蛋",
             requiredIngredients = listOf(
-                ingredient("虾仁", "虾"),
-                ingredient("鸡蛋", "蛋")
+                ingredient("虾仁", 1, "虾"),
+                ingredient("鸡蛋", 2, "蛋")
             ),
             optionalIngredients = listOf(ingredient("葱", "小葱")),
             steps = "1. 虾仁加少量盐腌制，鸡蛋打散。\n2. 先将虾仁炒至变色，再倒入蛋液。\n3. 轻推至蛋液凝固，撒葱花即可。"
@@ -69,8 +72,8 @@ object RecipeRepository {
             id = 7,
             name = "番茄鸡蛋面",
             requiredIngredients = listOf(
-                ingredient("番茄", "西红柿"),
-                ingredient("鸡蛋", "蛋"),
+                ingredient("番茄", 1, "西红柿"),
+                ingredient("鸡蛋", 1, "蛋"),
                 ingredient("面条", "面")
             ),
             optionalIngredients = listOf(ingredient("青菜")),
@@ -100,8 +103,8 @@ object RecipeRepository {
             id = 10,
             name = "青菜鸡蛋汤",
             requiredIngredients = listOf(
-                ingredient("青菜", "菠菜"),
-                ingredient("鸡蛋", "蛋")
+                ingredient("青菜", 1, "菠菜"),
+                ingredient("鸡蛋", 1, "蛋")
             ),
             optionalIngredients = listOf(ingredient("香油")),
             steps = "1. 锅中加水烧开，放入洗净的青菜。\n2. 缓慢淋入打散的蛋液。\n3. 加盐和香油后立即关火。"
@@ -133,18 +136,18 @@ object RecipeRepository {
         val availableFoods = foods.filter { it.count > 0 }
         return recipes.mapNotNull { recipe ->
             val matchedRequirements = recipe.requiredIngredients.filter { requirement ->
-                availableFoods.any { matches(requirement, it.name) }
+                availableFoods.any { IngredientMatcher.matches(requirement, it.name) }
             }
             if (matchedRequirements.isEmpty()) return@mapNotNull null
 
             val matchedFoods = availableFoods.filter { food ->
-                recipe.requiredIngredients.any { matches(it, food.name) }
+                recipe.requiredIngredients.any { IngredientMatcher.matches(it, food.name) }
             }
             val missing = recipe.requiredIngredients
                 .filterNot { it in matchedRequirements }
                 .map { it.name }
             val optionalMatches = recipe.optionalIngredients.count { requirement ->
-                availableFoods.any { matches(requirement, it.name) }
+                availableFoods.any { IngredientMatcher.matches(requirement, it.name) }
             }
             val coverage = matchedRequirements.size.toDouble() /
                 recipe.requiredIngredients.size
@@ -171,11 +174,6 @@ object RecipeRepository {
         )
     }
 
-    private fun matches(requirement: IngredientRequirement, foodName: String): Boolean {
-        val normalizedFood = foodName.trim().lowercase()
-        return requirement.aliases.any { alias ->
-            val normalizedAlias = alias.trim().lowercase()
-            normalizedFood.contains(normalizedAlias) || normalizedAlias.contains(normalizedFood)
-        }
-    }
+    fun findById(id: Int): Recipe? = recipes.firstOrNull { it.id == id }
+
 }

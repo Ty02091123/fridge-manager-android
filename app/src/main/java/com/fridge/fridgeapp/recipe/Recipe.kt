@@ -2,7 +2,8 @@ package com.fridge.fridgeapp.recipe
 
 data class IngredientRequirement(
     val name: String,
-    val aliases: List<String>
+    val aliases: List<String>,
+    val amount: Int = 1
 )
 
 data class Recipe(

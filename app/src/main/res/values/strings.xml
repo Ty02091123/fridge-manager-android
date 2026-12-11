@@ -86,4 +86,16 @@
     <string name="recipe_empty_title">暂时没有推荐</string>
     <string name="recipe_empty_hint">先在冰箱里添加至少一种食材，再回来看看。</string>
     <string name="got_it">知道了</string>
+    <string name="start_cooking">开始烹饪并扣减库存</string>
+    <string name="recipe_check_failed">无法读取当前库存，请稍后重试</string>
+    <string name="cooking_confirm_title">确认消耗食材</string>
+    <string name="cooking_confirm_message">将优先从临期食材开始扣减：\n\n%1$s\n\n确认开始烹饪吗？</string>
+    <string name="cooking_consumption_line">%1$s ×%2$d（来自：%3$s）</string>
+    <string name="cooking_confirm">确认烹饪</string>
+    <string name="cooking_shortage_title">食材库存不足</string>
+    <string name="cooking_shortage_line">%1$s：需要 %2$d，现有 %3$d</string>
+    <string name="cooking_shortage_message">暂时不能烹饪，缺少以下食材：\n\n%1$s</string>
+    <string name="cooking_stock_updated">本次烹饪所需食材已从库存扣减</string>
+    <string name="cooking_success">烹饪完成，库存已更新</string>
+    <string name="cooking_failed">扣减库存失败，本次操作已取消</string>
 </resources>
