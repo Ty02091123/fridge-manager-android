@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -30,9 +31,13 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var viewModel: FoodViewModel
+    private var allFoods: List<Food> = emptyList()
+    private var inventoryStatus = InventoryStatusFilter.ALL
+    private var selectedCategory: String? = null
     private val adapter = FoodAdapter(
         onEdit = ::openFoodForm,
-        onDelete = ::confirmDelete
+        onDelete = ::confirmDelete,
+        onQuantityChange = ::changeQuantity
     )
     private val formLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -74,8 +79,9 @@ class MainActivity : AppCompatActivity() {
                     when (state) {
                         InventoryUiState.Loading -> renderLoading()
                         is InventoryUiState.Content -> {
-                            adapter.submitList(state.foods)
+                            allFoods = state.foods
                             renderInventorySummary(state.foods)
+                            applyInventoryFilters()
                         }
                         is InventoryUiState.Error -> renderError(state.message)
                     }
@@ -90,6 +96,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, RecipeActivity::class.java))
         }
         binding.btnDashboard.setOnClickListener { openDashboard() }
+        setupInventoryFilters()
 
         ExpiryReminderScheduler.schedule(this)
         requestNotificationPermissionIfNeeded()
@@ -140,6 +147,33 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun changeQuantity(food: Food, delta: Int) {
+        when {
+            delta < 0 && food.count <= 1 -> confirmConsumed(food)
+            delta > 0 && food.count >= MAX_FOOD_COUNT -> {
+                Snackbar.make(binding.root, R.string.quantity_limit_reached, Snackbar.LENGTH_SHORT)
+                    .show()
+            }
+            else -> viewModel.adjustFoodCount(food.id, delta)
+        }
+    }
+
+    private fun confirmConsumed(food: Food) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.food_consumed_title)
+            .setMessage(getString(R.string.food_consumed_message, food.name))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.mark_consumed) { _, _ ->
+                viewModel.deleteFood(food)
+                Snackbar.make(binding.root, R.string.food_consumed_done, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.undo) {
+                        viewModel.insertFood(food.copy(id = 0))
+                    }
+                    .show()
+            }
+            .show()
+    }
+
     private fun renderInventorySummary(foods: List<Food>) {
         binding.progressBar.visibility = android.view.View.GONE
         binding.errorState.visibility = android.view.View.GONE
@@ -152,8 +186,6 @@ class MainActivity : AppCompatActivity() {
             expiring,
             expired
         )
-        binding.emptyState.visibility =
-            if (foods.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
     }
 
     private fun renderLoading() {
@@ -165,12 +197,67 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderError(message: String) {
+        allFoods = emptyList()
         binding.progressBar.visibility = android.view.View.GONE
         binding.rvFood.visibility = android.view.View.GONE
         binding.emptyState.visibility = android.view.View.GONE
         binding.errorState.visibility = android.view.View.VISIBLE
         binding.tvErrorMessage.text = message
         binding.tvSummary.setText(R.string.inventory_summary_error)
+    }
+
+    private fun setupInventoryFilters() {
+        binding.etSearch.doAfterTextChanged { applyInventoryFilters() }
+        binding.chipStatusGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            inventoryStatus = when (checkedIds.firstOrNull()) {
+                R.id.chip_fresh -> InventoryStatusFilter.FRESH
+                R.id.chip_expiring -> InventoryStatusFilter.EXPIRING
+                R.id.chip_expired -> InventoryStatusFilter.EXPIRED
+                else -> InventoryStatusFilter.ALL
+            }
+            applyInventoryFilters()
+        }
+
+        val categories = listOf(getString(R.string.all_categories)) +
+            resources.getStringArray(R.array.food_types).toList()
+        binding.actFilterType.setSimpleItems(categories.toTypedArray())
+        binding.actFilterType.setText(getString(R.string.all_categories), false)
+        binding.actFilterType.setOnItemClickListener { _, _, position, _ ->
+            selectedCategory = if (position == 0) null else categories[position]
+            applyInventoryFilters()
+        }
+    }
+
+    private fun applyInventoryFilters() {
+        val query = binding.etSearch.text?.toString()?.trim().orEmpty()
+        val filtered = allFoods.filter { food ->
+            val matchesQuery = query.isBlank() ||
+                food.name.contains(query, ignoreCase = true) ||
+                food.type.contains(query, ignoreCase = true)
+            val matchesCategory = selectedCategory == null || food.type == selectedCategory
+            val matchesStatus = when (inventoryStatus) {
+                InventoryStatusFilter.ALL -> true
+                InventoryStatusFilter.FRESH ->
+                    !ExpiryUtils.isExpiringSoon(food.expireDate) &&
+                        !ExpiryUtils.isExpired(food.expireDate)
+                InventoryStatusFilter.EXPIRING -> ExpiryUtils.isExpiringSoon(food.expireDate)
+                InventoryStatusFilter.EXPIRED -> ExpiryUtils.isExpired(food.expireDate)
+            }
+            matchesQuery && matchesCategory && matchesStatus
+        }
+
+        adapter.submitList(filtered)
+        val noInventory = allFoods.isEmpty()
+        binding.emptyState.visibility =
+            if (filtered.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
+        binding.rvFood.visibility =
+            if (filtered.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
+        binding.tvEmptyTitle.setText(
+            if (noInventory) R.string.empty_inventory_title else R.string.no_filter_results_title
+        )
+        binding.tvEmptyHint.setText(
+            if (noInventory) R.string.empty_inventory_hint else R.string.no_filter_results_hint
+        )
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -217,5 +304,13 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val DASHBOARD_PACKAGE = "com.fridge.dashboard"
+        private const val MAX_FOOD_COUNT = 999_999
     }
+}
+
+private enum class InventoryStatusFilter {
+    ALL,
+    FRESH,
+    EXPIRING,
+    EXPIRED
 }

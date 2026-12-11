@@ -44,6 +44,10 @@ class FoodViewModel(private val foodDao: FoodDao) : ViewModel() {
         foodDao.updateFood(food)
     }
 
+    fun adjustFoodCount(foodId: Int, delta: Int) = viewModelScope.launch {
+        foodDao.adjustFoodCount(foodId, delta)
+    }
+
     fun deleteFood(food: Food) = viewModelScope.launch {
         foodDao.deleteFood(food)
     }

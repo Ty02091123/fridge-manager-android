@@ -1,6 +1,5 @@
 package com.fridge.fridgeapp.ui
 
-import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -14,7 +13,8 @@ import com.fridge.fridgeapp.util.ExpiryUtils
 
 class FoodAdapter(
     private val onEdit: (Food) -> Unit,
-    private val onDelete: (Food) -> Unit
+    private val onDelete: (Food) -> Unit,
+    private val onQuantityChange: (Food, Int) -> Unit
 ) : ListAdapter<Food, FoodAdapter.FoodViewHolder>(FoodDiffCallback()) {
 
     inner class FoodViewHolder(private val binding: ItemFoodBinding) :
@@ -39,6 +39,8 @@ class FoodAdapter(
             binding.root.setOnClickListener { onEdit(food) }
             binding.btnEdit.setOnClickListener { onEdit(food) }
             binding.btnDelete.setOnClickListener { onDelete(food) }
+            binding.btnDecrease.setOnClickListener { onQuantityChange(food, -1) }
+            binding.btnIncrease.setOnClickListener { onQuantityChange(food, 1) }
         }
     }
 

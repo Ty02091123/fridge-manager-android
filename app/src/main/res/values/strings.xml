@@ -16,6 +16,13 @@
     <string name="dashboard_not_installed">未检测到数据看板模块，请先在 Android Studio 中安装 dashboard</string>
     <string name="empty_inventory_title">冰箱还是空的</string>
     <string name="empty_inventory_hint">点击右下角的加号，记录第一份食材。</string>
+    <string name="search">搜索</string>
+    <string name="search_food_hint">搜索食材名称或分类</string>
+    <string name="all_categories">全部类别</string>
+    <string name="filter_all">全部</string>
+    <string name="filter_expiring">临期</string>
+    <string name="no_filter_results_title">没有符合条件的食材</string>
+    <string name="no_filter_results_hint">试试清除关键字，或者切换分类和状态筛选。</string>
 
     <string name="add_food">添加食材</string>
     <string name="edit_food">编辑食材</string>
@@ -30,6 +37,15 @@
     <string name="edit">编辑</string>
     <string name="delete">删除</string>
     <string name="cancel">取消</string>
+    <string name="undo">撤销</string>
+    <string name="quick_adjust">快速调整</string>
+    <string name="decrease_quantity">减少数量</string>
+    <string name="increase_quantity">增加数量</string>
+    <string name="quantity_limit_reached">数量已达到上限</string>
+    <string name="food_consumed_title">标记为已吃完</string>
+    <string name="food_consumed_message">“%1$s”只剩最后一份，是否从库存中删除？</string>
+    <string name="mark_consumed">已吃完</string>
+    <string name="food_consumed_done">食材已移出库存</string>
 
     <string name="food_type_vegetable">蔬菜</string>
     <string name="quantity_format">数量：%1$d</string>

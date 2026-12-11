@@ -32,6 +32,9 @@ interface FoodDao {
     @Update
     suspend fun updateFood(food: Food)
 
+    @Query("UPDATE food SET count = count + :delta WHERE id = :foodId")
+    suspend fun adjustFoodCount(foodId: Int, delta: Int)
+
     // 删除
     @Delete
     suspend fun deleteFood(food: Food)
