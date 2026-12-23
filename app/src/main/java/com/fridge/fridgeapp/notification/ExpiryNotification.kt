@@ -42,11 +42,12 @@ object ExpiryNotification {
         return permissionGranted && NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    fun show(context: Context, foods: List<Food>, daysBefore: Int) {
+    fun show(context: Context, foods: List<Food>, leadDays: Set<Int>) {
         if (!canPost(context)) return
 
         val expired = foods.filter { ExpiryUtils.isExpired(it.expireDate) }
-        val expiring = foods.filter { ExpiryUtils.isExpiringSoon(it.expireDate, daysBefore) }
+        val maxDays = leadDays.maxOrNull() ?: 7
+        val expiring = foods.filter { ExpiryUtils.isExpiringSoon(it.expireDate, maxDays) }
         if (expired.isEmpty() && expiring.isEmpty()) return
 
         val details = buildList {
@@ -76,6 +77,12 @@ object ExpiryNotification {
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val snoozeIntent = PendingIntent.getBroadcast(
+            context,
+            1,
+            Intent(context, SnoozeReminderReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -89,6 +96,7 @@ object ExpiryNotification {
             )
             .setStyle(NotificationCompat.BigTextStyle().bigText(details))
             .setContentIntent(contentIntent)
+            .addAction(0, context.getString(R.string.snooze_one_hour), snoozeIntent)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()

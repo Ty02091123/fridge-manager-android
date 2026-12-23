@@ -10,7 +10,7 @@ object RecipeRepository {
     private fun ingredient(name: String, amount: Int, vararg aliases: String) =
         IngredientRequirement(name, listOf(name) + aliases, amount = amount)
 
-    private val recipes = listOf(
+    val builtInRecipes: List<Recipe> = listOf(
         Recipe(
             id = 1,
             name = "番茄炒鸡蛋",
@@ -132,7 +132,10 @@ object RecipeRepository {
         )
     )
 
-    fun recommend(foods: List<Food>): List<RecipeRecommendation> {
+    fun recommend(
+        foods: List<Food>,
+        recipes: List<Recipe> = builtInRecipes
+    ): List<RecipeRecommendation> {
         val availableFoods = foods.filter(::isUsable)
         val excludedFoods = foods.filter { it.count > 0 && !isUsable(it) }
 
@@ -195,7 +198,7 @@ object RecipeRepository {
         )
     }
 
-    fun findById(id: Int): Recipe? = recipes.firstOrNull { it.id == id }
+    fun findById(id: Int): Recipe? = builtInRecipes.firstOrNull { it.id == id }
 
     private fun availableAmount(
         requirement: IngredientRequirement,

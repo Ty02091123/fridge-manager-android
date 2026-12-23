@@ -12,6 +12,7 @@ import java.util.concurrent.TimeUnit
 object ExpiryReminderScheduler {
     private const val PERIODIC_WORK_NAME = "daily_expiry_scan"
     private const val IMMEDIATE_WORK_NAME = "immediate_expiry_scan"
+    private const val SNOOZE_WORK_NAME = "snoozed_expiry_scan"
 
     fun schedule(context: Context, forceReschedule: Boolean = false) {
         val settings = ReminderPreferences.load(context)
@@ -41,6 +42,17 @@ object ExpiryReminderScheduler {
         val request = OneTimeWorkRequestBuilder<ExpiryCheckWorker>().build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             IMMEDIATE_WORK_NAME,
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
+    }
+
+    fun scheduleSnooze(context: Context, delayMinutes: Long = 60) {
+        val request = OneTimeWorkRequestBuilder<ExpiryCheckWorker>()
+            .setInitialDelay(delayMinutes.coerceAtLeast(1), TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            SNOOZE_WORK_NAME,
             ExistingWorkPolicy.REPLACE,
             request
         )

@@ -47,17 +47,27 @@ class ReminderSettingsActivity : AppCompatActivity() {
 
     private fun populateForm() {
         binding.switchReminderEnabled.isChecked = settings.enabled
-        binding.sliderDays.valueFrom = 1f
-        binding.sliderDays.valueTo = 7f
-        binding.sliderDays.stepSize = 1f
-        binding.sliderDays.value = settings.daysBefore.toFloat()
-        updateDaysLabel(settings.daysBefore)
+        val selectedDay = settings.leadDays.maxOrNull() ?: settings.daysBefore
+        binding.chipLeadDays.check(
+            when (selectedDay) {
+                1 -> R.id.chip_day_1
+                3 -> R.id.chip_day_3
+                else -> R.id.chip_day_7
+            }
+        )
+        updateDaysLabel(selectedDay)
         updateTimeButton(settings.hour, settings.minute)
     }
 
     private fun setupActions() {
-        binding.sliderDays.addOnChangeListener { _, value, _ ->
-            updateDaysLabel(value.toInt())
+        binding.chipLeadDays.setOnCheckedStateChangeListener { _, checkedIds ->
+            updateDaysLabel(
+                when (checkedIds.firstOrNull()) {
+                    R.id.chip_day_1 -> 1
+                    R.id.chip_day_3 -> 3
+                    else -> 7
+                }
+            )
         }
         binding.btnPickTime.setOnClickListener { showTimePicker() }
         binding.btnRequestPermission.setOnClickListener { requestNotificationPermission() }
@@ -93,7 +103,18 @@ class ReminderSettingsActivity : AppCompatActivity() {
 
     private fun currentSettings(): ReminderSettings = settings.copy(
         enabled = binding.switchReminderEnabled.isChecked,
-        daysBefore = binding.sliderDays.value.toInt()
+        daysBefore = when (binding.chipLeadDays.checkedChipId) {
+            R.id.chip_day_1 -> 1
+            R.id.chip_day_3 -> 3
+            else -> 7
+        },
+        leadDays = setOf(
+            when (binding.chipLeadDays.checkedChipId) {
+                R.id.chip_day_1 -> 1
+                R.id.chip_day_3 -> 3
+                else -> 7
+            }
+        )
     )
 
     private fun saveAndReschedule(showMessage: Boolean = true) {

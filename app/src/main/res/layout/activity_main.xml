@@ -68,6 +68,21 @@
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_ai_assistant"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/ai_assistant_title" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_receipt_import"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/receipt_title" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_recipes"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
@@ -82,8 +97,62 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="6dp"
                     android:text="@string/open_dashboard" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_sort_mode"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/sort_expiry" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:id="@+id/selection_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="8dp"
+            android:background="@color/summary_card_background"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_selection_count"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_batch_discard"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:text="@string/batch_discard" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_batch_delete"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:text="@string/batch_delete" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_batch_cancel"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="0dp"
+                android:text="@string/cancel" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -14,8 +14,18 @@ import com.fridge.fridgeapp.util.ExpiryUtils
 class FoodAdapter(
     private val onEdit: (Food) -> Unit,
     private val onDelete: (Food) -> Unit,
-    private val onQuantityChange: (Food, Int) -> Unit
+    private val onQuantityChange: (Food, Int) -> Unit,
+    private val onSelectionToggle: (Food) -> Unit
 ) : ListAdapter<Food, FoodAdapter.FoodViewHolder>(FoodDiffCallback()) {
+    var selectionMode: Boolean = false
+        private set
+    private var selectedIds: Set<Int> = emptySet()
+
+    fun updateSelection(mode: Boolean, ids: Set<Int>) {
+        selectionMode = mode
+        selectedIds = ids
+        notifyDataSetChanged()
+    }
 
     inner class FoodViewHolder(private val binding: ItemFoodBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -36,11 +46,27 @@ class FoodAdapter(
             binding.tvStatus.text = label
             binding.tvStatus.setTextColor(ContextCompat.getColor(context, textColor))
 
-            binding.root.setOnClickListener { onEdit(food) }
+            binding.checkboxSelect.visibility =
+                if (selectionMode) android.view.View.VISIBLE else android.view.View.GONE
+            binding.checkboxSelect.isChecked = food.id in selectedIds
+            binding.root.setOnClickListener {
+                if (selectionMode) onSelectionToggle(food) else onEdit(food)
+            }
+            binding.root.setOnLongClickListener {
+                onSelectionToggle(food)
+                true
+            }
+            binding.checkboxSelect.setOnClickListener { onSelectionToggle(food) }
             binding.btnEdit.setOnClickListener { onEdit(food) }
             binding.btnDelete.setOnClickListener { onDelete(food) }
             binding.btnDecrease.setOnClickListener { onQuantityChange(food, -1) }
             binding.btnIncrease.setOnClickListener { onQuantityChange(food, 1) }
+            binding.btnEdit.visibility = if (selectionMode) android.view.View.GONE
+            else android.view.View.VISIBLE
+            binding.btnDelete.visibility = if (selectionMode) android.view.View.GONE
+            else android.view.View.VISIBLE
+            binding.quickAdjustRow.visibility = if (selectionMode) android.view.View.GONE
+            else android.view.View.VISIBLE
         }
     }
 

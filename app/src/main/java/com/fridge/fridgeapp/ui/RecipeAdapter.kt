@@ -12,7 +12,9 @@ import com.fridge.fridgeapp.recipe.RecipeRecommendation
 import kotlin.math.roundToInt
 
 class RecipeAdapter(
-    private val onViewSteps: (RecipeRecommendation) -> Unit
+    private val onViewSteps: (RecipeRecommendation) -> Unit,
+    private val onFavorite: (RecipeRecommendation) -> Unit,
+    private val onEdit: (RecipeRecommendation) -> Unit
 ) : ListAdapter<RecipeRecommendation, RecipeAdapter.RecipeViewHolder>(RecipeDiffCallback()) {
 
     inner class RecipeViewHolder(private val binding: ItemRecipeBinding) :
@@ -53,6 +55,14 @@ class RecipeAdapter(
                 recommendation.excludedIngredients.joinToString("、")
             )
             binding.btnSteps.setOnClickListener { onViewSteps(recommendation) }
+            binding.btnFavorite.setText(
+                if (recommendation.recipe.isFavorite) R.string.recipe_favorited
+                else R.string.recipe_favorite
+            )
+            binding.btnFavorite.setOnClickListener { onFavorite(recommendation) }
+            binding.btnEditRecipe.visibility =
+                if (recommendation.recipe.isCustom) View.VISIBLE else View.GONE
+            binding.btnEditRecipe.setOnClickListener { onEdit(recommendation) }
         }
     }
 

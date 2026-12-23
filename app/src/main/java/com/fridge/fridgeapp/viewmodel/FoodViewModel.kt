@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fridge.fridgeapp.database.Food
 import com.fridge.fridgeapp.database.FoodDao
+import com.fridge.fridgeapp.repository.InventoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +14,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class FoodViewModel(private val foodDao: FoodDao) : ViewModel() {
+class FoodViewModel(
+    private val foodDao: FoodDao,
+    private val repository: InventoryRepository
+) : ViewModel() {
 
     private val refreshTrigger = MutableStateFlow(0)
 
@@ -37,19 +41,31 @@ class FoodViewModel(private val foodDao: FoodDao) : ViewModel() {
         )
 
     fun insertFood(food: Food) = viewModelScope.launch {
-        foodDao.insertFood(food)
+        repository.addFood(food)
     }
 
-    fun updateFood(food: Food) = viewModelScope.launch {
-        foodDao.updateFood(food)
+    fun updateFood(previous: Food, food: Food) = viewModelScope.launch {
+        repository.updateFood(previous, food)
     }
 
     fun adjustFoodCount(foodId: Int, delta: Int) = viewModelScope.launch {
-        foodDao.adjustFoodCount(foodId, delta)
+        repository.adjustCount(foodId, delta)
     }
 
     fun deleteFood(food: Food) = viewModelScope.launch {
-        foodDao.deleteFood(food)
+        repository.deleteWithoutEvent(food)
+    }
+
+    fun consumeLast(food: Food) = viewModelScope.launch {
+        repository.consumeLast(food)
+    }
+
+    fun discardFood(food: Food, expired: Boolean) = viewModelScope.launch {
+        repository.discard(food, expired)
+    }
+
+    fun restoreFood(food: Food) = viewModelScope.launch {
+        repository.restoreFood(food)
     }
 
     fun retry() {

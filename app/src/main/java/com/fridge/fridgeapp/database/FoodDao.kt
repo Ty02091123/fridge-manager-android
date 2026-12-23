@@ -35,10 +35,16 @@ interface FoodDao {
     @Query("UPDATE food SET count = count + :delta WHERE id = :foodId")
     suspend fun adjustFoodCount(foodId: Int, delta: Int)
 
+    @Query("SELECT * FROM food WHERE expireDate < :today ORDER BY expireDate ASC")
+    suspend fun getExpiredBefore(today: String): List<Food>
+
     // 删除
     @Delete
     suspend fun deleteFood(food: Food)
 
     @Query("DELETE FROM food WHERE expireDate < :today")
     suspend fun deleteExpiredBefore(today: String): Int
+
+    @Query("DELETE FROM food")
+    suspend fun deleteAll()
 }

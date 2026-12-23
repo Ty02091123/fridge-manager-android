@@ -11,4 +11,7 @@
     <color name="status_expired">#FFB3261E</color>
     <color name="status_unknown">#FF687078</color>
     <color name="chart_track">#FFE1E6EC</color>
+    <color name="chart_primary">#FF2F6B4F</color>
+    <color name="chart_consumed">#FF3F6A9A</color>
+    <color name="health_good">#FF4F8A4C</color>
 </resources>

@@ -18,7 +18,7 @@ class ExpiryCheckWorker(
                 .foodDao()
                 .getAllFoodOnce()
             ExpiryNotification.createChannel(applicationContext)
-            ExpiryNotification.show(applicationContext, foods, settings.daysBefore)
+            ExpiryNotification.show(applicationContext, foods, settings.leadDays)
             Result.success()
         } catch (_: Exception) {
             Result.retry()
